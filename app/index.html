@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>myeditor</title>
-<meta name="claude:search" content="myeditor は、Markdown とテキストを書くための軽いテキストエディターです。タブで下書きを開き、箇条書きや番号つきのリストを自動で続け、日付と時刻をショートカットで入れ、Slack に貼ると整う形でコピーできます。生成りの紙が机に浮かぶような見た目で、プレビューは無く、書いた文字をそのまま見せます。メモ帳、下書き帳、プレーンテキストのエディターの仲間です。">
+<meta name="claude:search" content="myeditor は、Markdown とテキストを書くための軽いテキストエディターです。タブで下書きを開き、箇条書きや番号つきのリストを自動で続け、日付と時刻をショートカットで入れ、Slack に貼ると整う形でコピーできます。Mac の純正アプリにそろえた見た目で、プレビューは無く、書いた文字をそのまま見せます。メモ帳、下書き帳、プレーンテキストのエディターの仲間です。">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -23,11 +23,10 @@
   </button>
 </header>
 <div id="notices" class="notices" hidden></div>
-<main class="desk">
-  <div class="paper">
-    <div id="editor"></div>
-    <div id="settings" class="settings" hidden></div>
-  </div>
+<main class="content">
+  <div id="editor"></div>
+  <div id="veil" class="veil" hidden></div>
+  <div id="settings" class="sheet" role="dialog" aria-label="設定" hidden></div>
 </main>
 <div id="toast" class="toast" role="status" hidden></div>
 <input id="file" type="file" accept=".md,.markdown,.txt,.text,text/*" hidden>
