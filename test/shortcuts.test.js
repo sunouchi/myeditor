@@ -60,6 +60,8 @@ test("初めの割り当ては、決めたとおり", () => {
   assert.equal(display(b.newTab), "⌘T");
   assert.equal(display(b.closeTab), "⌘W");
   assert.equal(display(b.openFile), "⌘O");
+  assert.equal(display(b.saveFile), "⌘S");
+  assert.equal(display(b.saveFileAs), "⌘⇧S");
   assert.equal(display(b.find), "⌘F");
   assert.equal(Object.keys(b).length, ACTIONS.length);
 });

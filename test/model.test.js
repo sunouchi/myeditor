@@ -9,6 +9,8 @@ import {
   joinPath,
   titleFromText,
   numberedName,
+  suggestName,
+  hasExtension,
 } from "../app/src/model.js";
 
 test("設定が無ければ、初めの値になる", () => {
@@ -82,4 +84,31 @@ test("長い名前は、途中で切る", () => {
 test("同じ名前があるときの、番号つきの名前", () => {
   assert.equal(numberedName("2026-12-19-140509.md", 2), "2026-12-19-140509-2.md");
   assert.equal(numberedName("メモ", 3), "メモ-3");
+});
+
+test("保存の画面に入れておく名前は、最初の中身のある行から作る", () => {
+  assert.equal(suggestName("# 週の段取り\n\n- 棚の整理", "x.md"), "週の段取り.md");
+  assert.equal(suggestName("\n\n- 展示の案内文を書く", "x.md"), "展示の案内文を書く.md");
+});
+
+test("ファイルの名前に使えない字は、ハイフンに変える", () => {
+  assert.equal(suggestName("3/4 の打ち合わせ: 議題", "x.md"), "3-4 の打ち合わせ- 議題.md");
+  assert.equal(suggestName("..隠れた名前", "x.md"), "隠れた名前.md");
+});
+
+test("長い行は、途中で切って「…」を付けない", () => {
+  const name = suggestName("あ".repeat(60), "x.md");
+  assert.equal(name, "あ".repeat(24) + ".md");
+});
+
+test("中身が無ければ、渡された名前をそのまま返す", () => {
+  assert.equal(suggestName("", "2026-12-19-140509.md"), "2026-12-19-140509.md");
+  assert.equal(suggestName("\n  \n", "2026-12-19-140509.md"), "2026-12-19-140509.md");
+});
+
+test("拡張子が付いているか", () => {
+  assert.equal(hasExtension("~/Documents/メモ.md"), true);
+  assert.equal(hasExtension("/tmp/a.b/メモ"), false);
+  assert.equal(hasExtension("第 1.5 版の下書き"), false);
+  assert.equal(hasExtension(".gitignore"), true);
 });
