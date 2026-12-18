@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>myeditor</title>
+<meta name="claude:search" content="myeditor は、Markdown とテキストを書くための軽いテキストエディターです。タブで下書きを開き、箇条書きや番号つきのリストを自動で続け、日付と時刻をショートカットで入れ、Slack に貼ると整う形でコピーできます。生成りの紙が机に浮かぶような見た目で、プレビューは無く、書いた文字をそのまま見せます。メモ帳、下書き帳、プレーンテキストのエディターの仲間です。">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="strip">
+  <div id="tabs" class="tabs" role="tablist" aria-label="開いている下書き"></div>
+  <button id="add" class="strip-btn" type="button" aria-label="新しいタブ">+</button>
+  <span class="strip-space"></span>
+  <button id="install" class="install" type="button" hidden>Mac に入れる</button>
+  <button id="gear" class="strip-btn" type="button" aria-label="設定">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <path d="M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6"/>
+      <circle cx="10" cy="4.5" r="1.9"/>
+      <circle cx="6" cy="11.5" r="1.9"/>
+    </svg>
+  </button>
+</header>
+<div id="notices" class="notices" hidden></div>
+<main class="desk">
+  <div class="paper">
+    <div id="editor"></div>
+    <div id="settings" class="settings" hidden></div>
+  </div>
+</main>
+<div id="toast" class="toast" role="status" hidden></div>
+<input id="file" type="file" accept=".md,.markdown,.txt,.text,text/*" hidden>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,770 @@
+/* myeditor の見た目。机の上に、1 枚の紙が浮いている。 */
+
+:root {
+  color-scheme: light;
+  --desk: #e9e6df;
+  --paper: #fffefb;
+  --ink: #1f1d1a;
+  --mark: #746f67; /* 記号（#、-、1. など）の薄い色 */
+  --muted: #4a4640;
+  --groove: #dad6cd; /* タブの溝 */
+  --groove-shadow: inset 0 1px 2px rgba(60, 50, 30, 0.22), 0 1px 0 rgba(255, 255, 255, 0.7);
+  --raised: #fffefb; /* 選ばれたタブ */
+  --raised-shadow: 0 1px 0 #ffffff inset, 0 2px 5px rgba(60, 50, 30, 0.22);
+  --paper-shadow: 0 1px 0 #ffffff inset, 0 22px 44px -14px rgba(60, 50, 30, 0.32), 0 2px 6px rgba(60, 50, 30, 0.1);
+  --field: #f4f1ea;
+  --line: #dad6cd;
+  --hair: #eeeae1;
+  --accent: #e0492b; /* 朱。カーソルと、いまの位置 */
+  --accent-strong: #c93d20;
+  --accent-text: #b3361a;
+  --accent-soft: rgba(224, 73, 43, 0.09);
+  --select: #fbe3dc;
+  --match: rgba(224, 73, 43, 0.22);
+  --float: #fffefb; /* 浮いた箱（検索、知らせ） */
+  --float-line: #dad6cd;
+  --float-shadow: 0 14px 30px -8px rgba(60, 50, 30, 0.35), 0 2px 6px rgba(60, 50, 30, 0.12);
+  --btn: #ece8df;
+  --hover: rgba(31, 29, 26, 0.07);
+  --toast: #1f1d1a;
+  --toast-ink: #fffefb;
+  --font-size: 16px;
+  --line-height: 30px;
+  --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* 暗い見た目。Mac の設定が暗いとき（設定で「明るい」を選んでいなければ）と、設定で「暗い」を選んだとき */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --desk: #1b1a18;
+    --paper: #262421;
+    --ink: #ece8e0;
+    --mark: #a39d92;
+    --muted: #b5afa4;
+    --groove: #121110;
+    --groove-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.06);
+    --raised: #3a3733;
+    --raised-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 2px 5px rgba(0, 0, 0, 0.55);
+    --paper-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 22px 44px -14px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.35);
+    --field: #1b1a18;
+    --line: #4a4640;
+    --hair: #34312d;
+    --accent: #f0623f;
+    --accent-strong: #c93d20;
+    --accent-text: #ff9a80;
+    --accent-soft: rgba(240, 98, 63, 0.16);
+    --select: rgba(240, 98, 63, 0.3);
+    --match: rgba(224, 73, 43, 0.36);
+    --float: #34312d;
+    --float-line: rgba(255, 255, 255, 0.09);
+    --float-shadow: 0 14px 30px -6px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.4);
+    --btn: #434039;
+    --hover: rgba(255, 255, 255, 0.08);
+    --toast: #ece8e0;
+    --toast-ink: #1b1a18;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --desk: #1b1a18;
+  --paper: #262421;
+  --ink: #ece8e0;
+  --mark: #a39d92;
+  --muted: #b5afa4;
+  --groove: #121110;
+  --groove-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.06);
+  --raised: #3a3733;
+  --raised-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 2px 5px rgba(0, 0, 0, 0.55);
+  --paper-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 22px 44px -14px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --field: #1b1a18;
+  --line: #4a4640;
+  --hair: #34312d;
+  --accent: #f0623f;
+  --accent-strong: #c93d20;
+  --accent-text: #ff9a80;
+  --accent-soft: rgba(240, 98, 63, 0.16);
+  --select: rgba(240, 98, 63, 0.3);
+  --match: rgba(224, 73, 43, 0.36);
+  --float: #34312d;
+  --float-line: rgba(255, 255, 255, 0.09);
+  --float-shadow: 0 14px 30px -6px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --btn: #434039;
+  --hover: rgba(255, 255, 255, 0.08);
+  --toast: #ece8e0;
+  --toast-ink: #1b1a18;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 文字を打つ欄は、枠の色で示す */
+input:focus-visible {
+  outline: 0;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--match);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- 上の帯（タブ） ---------- */
+
+.strip {
+  flex: none;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  app-region: drag; /* Mac のアプリでは、ここをつかんでウィンドウを動かせる */
+  -webkit-app-region: drag;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Mac のアプリでタイトルバーを隠せたときは、左上に赤・黄・緑の丸が来るので、その分をあける */
+.is-inset .strip {
+  padding-left: 88px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--groove);
+  box-shadow: var(--groove-shadow);
+  overflow-x: auto;
+  scrollbar-width: none;
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  position: relative;
+  flex: none;
+  display: flex;
+  border-radius: 9px;
+}
+
+.tab:not(.is-active):hover {
+  background: var(--hover);
+}
+
+.tab.is-active {
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
+}
+
+.tab-name {
+  max-width: 220px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab.is-active .tab-name {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 閉じる × は、タブにポインタを乗せたとき・キーで来たときだけ出る。そのあいだ、題の終わりは薄れて × に場所をゆずる */
+.tab-x {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+  opacity: 0;
+}
+
+.tab:hover .tab-x,
+.tab-x:focus-visible {
+  opacity: 1;
+}
+
+.tab:hover .tab-name,
+.tab:has(.tab-x:focus-visible) .tab-name {
+  -webkit-mask-image: linear-gradient(to left, transparent 20px, #000 36px);
+  mask-image: linear-gradient(to left, transparent 20px, #000 36px);
+}
+
+.tab-x:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.strip-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+
+.strip-btn:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.strip-space {
+  flex: 1;
+}
+
+.install {
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
+  font-size: 12px;
+  font-weight: 600;
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+
+/* ---------- 知らせ（持ち主が答えるまで残る） ---------- */
+
+.notices {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px 8px;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: min(720px, 100%);
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--float-line);
+  border-radius: 12px;
+  background: var(--float);
+  box-shadow: 0 2px 6px rgba(60, 50, 30, 0.1);
+  line-height: 1.6;
+}
+
+.notice-text {
+  flex: 1 1 240px;
+}
+
+.notice-form {
+  display: flex;
+  flex: 1 1 280px;
+  gap: 8px;
+}
+
+.notice-field {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.notice-btn {
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--btn);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.notice-btn:hover {
+  filter: brightness(0.96);
+}
+
+.notice-x {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.notice-x:hover {
+  background: var(--hover);
+}
+
+/* ---------- 机と紙 ---------- */
+
+.desk {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  padding: 6px 16px 0;
+}
+
+.paper {
+  position: relative;
+  width: min(720px, 100%);
+  min-height: 0;
+  border-radius: 14px 14px 0 0;
+  background: var(--paper);
+  box-shadow: var(--paper-shadow);
+  overflow: hidden;
+}
+
+#editor {
+  height: 100%;
+}
+
+#editor .cm-editor {
+  height: 100%;
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+}
+
+#editor .cm-scroller {
+  overflow: auto;
+  font-family: var(--sans);
+  font-size: var(--font-size);
+  line-height: var(--line-height);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+#editor .cm-content {
+  padding: 44px clamp(24px, 10%, 72px) 45vh;
+  caret-color: var(--accent);
+}
+
+#editor .cm-line {
+  padding: 0;
+}
+
+#editor .cm-cursor {
+  border-left: 2px solid var(--accent);
+  margin-left: -1px;
+}
+
+#editor .cm-selectionBackground,
+#editor .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: var(--select);
+}
+
+/* 書いている文字の色付け。見出しは太く、記号は薄く、大きさは変えない */
+#editor .md-mk {
+  color: var(--mark);
+  font-weight: 400;
+}
+
+#editor .md-hd,
+#editor .md-b {
+  font-weight: 700;
+}
+
+#editor .md-cd,
+#editor .md-code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+#editor .md-done {
+  color: var(--mark);
+  text-decoration: line-through;
+}
+
+#editor .cm-searchMatch {
+  background: var(--match);
+  border-radius: 3px;
+}
+
+#editor .cm-searchMatch-selected {
+  background: var(--accent-strong);
+  box-shadow: 0 0 0 2px var(--match);
+}
+
+#editor .cm-searchMatch-selected,
+#editor .cm-searchMatch-selected span {
+  color: #ffffff;
+}
+
+/* ---------- 検索と置換（本文の右上に浮く箱） ---------- */
+
+#editor .cm-panels {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  left: auto;
+  width: min(380px, calc(100% - 32px));
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  z-index: 5;
+}
+
+.find {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--float-line);
+  border-radius: 12px;
+  background: var(--float);
+  box-shadow: var(--float-shadow);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: normal;
+}
+
+.find-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.find-field {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.find-count {
+  flex: none;
+  min-width: 2.2em;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.find-count:empty {
+  display: none;
+}
+
+.find-btn {
+  flex: none;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--btn);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.find-btn:hover,
+.set-btn:hover,
+.key:hover {
+  filter: brightness(0.96);
+}
+
+.find-x {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.find-x:hover {
+  background: var(--hover);
+}
+
+/* ---------- 設定 ---------- */
+
+.settings {
+  height: 100%;
+  overflow: auto;
+  padding: 32px clamp(20px, 8%, 56px) 48px;
+  font-size: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.set-title {
+  height: 44px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.set-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 36px;
+  padding: 2px 0;
+}
+
+.set-label {
+  flex: none;
+  width: 208px;
+}
+
+.set-field {
+  width: 180px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.set-num {
+  width: 72px;
+}
+
+.set-sample,
+.set-path {
+  flex: 1 1 160px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.set-btn {
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  font-size: 13px;
+}
+
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--groove);
+  box-shadow: var(--groove-shadow);
+}
+
+.seg-btn {
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.set-head {
+  display: flex;
+  align-items: flex-end;
+  height: 40px;
+  margin: 8px 0 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--mark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.key-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  margin: 0 -10px;
+  padding: 2px 10px;
+  border-bottom: 1px solid var(--hair);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.key-label {
+  flex: none;
+}
+
+.key-error {
+  flex: 1;
+  min-width: 0;
+  color: var(--accent-text);
+  font-size: 12px;
+  text-align: right;
+}
+
+.key {
+  flex: none;
+  min-width: 44px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+  box-shadow: 0 1px 0 var(--line);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.key-row.is-recording {
+  border-bottom-color: transparent;
+  background: var(--accent-soft);
+}
+
+.key-row.is-recording .key-label {
+  font-weight: 600;
+}
+
+.key-row.is-recording .key {
+  border-color: var(--accent);
+  background: var(--paper);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 3px var(--match);
+}
+
+.set-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 14px;
+}
+
+.set-reset {
+  height: 26px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---------- 数秒で消える知らせ ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 32px);
+  padding: 9px 20px;
+  border-radius: 12px;
+  background: var(--toast);
+  color: var(--toast-ink);
+  box-shadow: 0 10px 24px -6px rgba(31, 29, 26, 0.5), 0 2px 6px rgba(31, 29, 26, 0.25);
+  font-size: 13px;
+  line-height: 18px;
+  z-index: 20;
+}
+
+.toast-btn {
+  margin-right: -8px;
+  padding: 2px 10px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .set-label {
+    width: 100%;
+  }
+}
