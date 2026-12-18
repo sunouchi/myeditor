@@ -20,3 +20,8 @@ xcuserdata/
 Config/Local.xcconfig
 node_modules/
 data/
+.build/
+Config/local.env
+
+# Swift のコードは入れる（手元の設定で *.sw* を無視していても、巻き込まれないようにする）
+!*.swift

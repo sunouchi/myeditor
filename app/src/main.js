@@ -29,6 +29,7 @@ const el = {
   add: $("#add"),
   gear: $("#gear"),
   install: $("#install"),
+  strip: $(".strip"),
   notices: $("#notices"),
   editor: $("#editor"),
   veil: $("#veil"),
@@ -534,6 +535,15 @@ window.addEventListener(
 // ---------- Slack 用のコピー ----------
 
 async function writeClipboard(html, text) {
+  // 独立したアプリでは、殻がクリップボードに書く（メニューから選んだときも書ける）
+  if (app.desktop?.native) {
+    try {
+      await app.desktop.native.writeClipboard(html, text);
+      return true;
+    } catch (error) {
+      console.error(error);
+    }
+  }
   try {
     if (navigator.clipboard?.write && window.ClipboardItem) {
       await navigator.clipboard.write([
@@ -973,6 +983,8 @@ async function attachFiles() {
   for (const doc of carried) save(doc);
   saveSession();
   window.addEventListener("focus", checkExternal);
+  // 独立したアプリでは、Finder から渡されたファイルを、ここから受け取る（起動のときに渡された分も、ここで届く）
+  app.desktop.native?.onOpen(openPath).catch(console.error);
 }
 
 async function connectDesktop() {
@@ -983,6 +995,8 @@ async function connectDesktop() {
     offerInstall(desktop);
     return;
   }
+  mac.setupDrag(desktop, el.strip);
+  desktop.native?.onQuit(settle);
   mac.setIcon(desktop);
   await shapeWindow();
   refreshMenu(true);
@@ -1046,6 +1060,13 @@ function flush() {
     }
   }
   saveSession();
+}
+
+// 独立したアプリを終える前に、殻が呼ぶ。残しきれていない文章と記録を、ファイルに書き終えるまで待つ
+async function settle() {
+  flush();
+  await Promise.all(app.docs.map((doc) => doc.saving));
+  await stateSaving;
 }
 
 document.addEventListener("visibilitychange", () => {

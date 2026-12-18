@@ -1,10 +1,20 @@
 // Mac のアプリとして動くときだけ使う部分（ウィンドウ、メニュー、アイコン、ファイルを選ぶ画面）。
-// Claude のアプリから「アプリとしてインストール」したあとのウィンドウでだけ、desktop.fs などが使える。
+// Mac のアプリとしての動き方は 2 通りある。どちらも、同じ形の desktop を通して使う。
+//   - 独立した Mac のアプリ（Swift の殻）: native.js が desktop を作る。desktop.native に、殻だけが持つ機能がある
+//   - Claude のアプリから「アプリとしてインストール」したウィンドウ: Claude のアプリが desktop を渡す
 
 import { ACTIONS, toAccelerator } from "./shortcuts.js";
+import { createNative, shellPost } from "./native.js";
 
 // desktop の能力につなぐ。使えない場所では null。
 export async function connect() {
+  const post = shellPost();
+  if (post) {
+    const desktop = createNative(post);
+    // 殻からの知らせ（メニューが押された、ファイルが渡された、アプリを終える）の受け口
+    globalThis.__myeditorNative = desktop.receive;
+    return desktop;
+  }
   if (typeof window.claude?.use !== "function") return null;
   try {
     return (await window.claude.use("desktop")) ?? null;
@@ -100,6 +110,7 @@ export async function setMenu(desktop, bindings, run, withKeys = true) {
     if (accelerator) out.accelerator = accelerator;
     return out;
   };
+  const settings = { label: "設定…", click: () => run("openSettings", "menu") };
   const template = [
     {
       label: "ファイル",
@@ -111,8 +122,8 @@ export async function setMenu(desktop, bindings, run, withKeys = true) {
         item("saveFileAs", "名前を付けて保存…"),
         { type: "separator" },
         item("closeTab"),
-        { type: "separator" },
-        { label: "設定…", click: () => run("openSettings", "menu") },
+        // 独立したアプリでは、「設定…」を、Mac のならいどおり、アプリの名前のメニューに置く（下で足す）
+        ...(desktop.native ? [] : [{ type: "separator" }, settings]),
       ],
     },
     { role: "editMenu" },
@@ -134,6 +145,9 @@ export async function setMenu(desktop, bindings, run, withKeys = true) {
       submenu: [{ role: "minimize" }, { role: "zoom" }, { role: "togglefullscreen" }],
     },
   ];
+  if (desktop.native) {
+    template.unshift({ role: "appMenu", submenu: [withKeys ? { ...settings, accelerator: "Command+," } : settings] });
+  }
   try {
     await desktop.Menu.setApplicationMenu(template);
   } catch (error) {
@@ -170,23 +184,64 @@ async function choose(desktop, expression, args) {
   }
 }
 
+// 殻の画面を出せなかったとき
+const failed = (error) => {
+  console.error(error);
+  return undefined;
+};
+
 export function chooseFile(desktop) {
+  if (desktop.native) return desktop.native.chooseFile("開くファイルを選ぶ").catch(failed);
   return choose(desktop, "choose file with prompt (item 1 of argv)", ["開くファイルを選ぶ"]);
 }
 
 export function chooseFolder(desktop) {
+  if (desktop.native) return desktop.native.chooseFolder("名前のない下書きの置き場を選ぶ").catch(failed);
   return choose(desktop, "choose folder with prompt (item 1 of argv)", ["名前のない下書きの置き場を選ぶ"]);
 }
 
 // 標準の「保存」の画面。name は初めに入れておく名前。dir は初めに開くフォルダ（/ で始まる場所。null なら、画面が覚えている場所）。
 // 同じ名前のファイルがあるときは、この画面が「置き換えますか」と確かめる。
 export function chooseSavePath(desktop, name, dir) {
+  if (desktop.native) return desktop.native.chooseSavePath("保存する場所と名前を決める", name, dir).catch(failed);
   const where = dir ? " default location ((item 3 of argv) as POSIX file)" : "";
   return choose(
     desktop,
     "choose file name with prompt (item 1 of argv) default name (item 2 of argv)" + where,
     ["保存する場所と名前を決める", name, ...(dir ? [dir] : [])],
   );
+}
+
+// 独立したアプリで、タブの帯をつかんでウィンドウを動かせるようにする。
+// 帯の空いた所は、押したらすぐに動く。2 回続けて押すと、ウィンドウを広げる（Mac のタイトルバーと同じ）。
+// タブの上は、押したまま少し動かしたときに動く（押して離すだけなら、タブを選ぶ）。ボタンと入力欄の上では動かない。
+// （Claude のアプリから入れたウィンドウでは、style.css の app-region が同じ役目をする）
+export function setupDrag(desktop, strip) {
+  if (!desktop.native) return;
+  let from = null;
+  strip.addEventListener("mousedown", (e) => {
+    from = null;
+    if (e.button !== 0 || e.target.closest("button:not(.tab-name), input")) return;
+    if (e.target.closest(".tab")) {
+      from = { x: e.screenX, y: e.screenY };
+    } else if (e.detail === 2) {
+      desktop.native.zoomWindow().catch(console.error);
+    } else if (e.detail === 1) {
+      desktop.native.dragWindow().catch(console.error);
+    }
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (!from) return;
+    if (e.buttons !== 1) {
+      from = null;
+    } else if (Math.hypot(e.screenX - from.x, e.screenY - from.y) > 4) {
+      from = null;
+      desktop.native.dragWindow().catch(console.error);
+    }
+  });
+  window.addEventListener("mouseup", () => {
+    from = null;
+  });
 }
 
 // タブを右クリックしたときのメニュー
