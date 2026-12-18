@@ -35,9 +35,11 @@
   --toast: rgba(58, 58, 60, 0.94);
   --toast-ink: #ffffff;
   --toast-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
-  --font-size: 16px;
-  --line-height: 28px;
+  --font-size: 14px;
+  --line-height: 21px;
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+  /* 本文の字。Mac のテキストエディットで、プレーンテキストをヒラギノ角ゴにしたときと同じ字にする（英数字もヒラギノ） */
+  --text: "Hiragino Kaku Gothic ProN", "Hiragino Sans", -apple-system, BlinkMacSystemFont, "Yu Gothic UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -366,7 +368,7 @@ input:focus-visible {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px 8px;
-  padding: 7px 12px 7px 24px;
+  padding: 7px 12px 7px 10px;
   border-bottom: 1px solid var(--sub-line);
   background: var(--sub);
   line-height: 1.5;
@@ -455,15 +457,16 @@ input:focus-visible {
 
 #editor .cm-scroller {
   overflow: auto;
-  font-family: var(--sans);
+  font-family: var(--text);
   font-size: var(--font-size);
   line-height: var(--line-height);
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
 
+/* 左右と上の空きは、テキストエディットに合わせる（左右 10。上は、1 行目の字の頭が、帯の下 21 の所に来る） */
 #editor .cm-content {
-  padding: 20px 24px 45vh;
+  padding: 17px 10px 45vh;
   caret-color: var(--accent);
 }
 
@@ -532,7 +535,7 @@ input:focus-visible {
   flex-wrap: wrap;
   gap: 6px 8px;
   min-height: 44px;
-  padding: 8px 12px 8px 24px;
+  padding: 8px 12px 8px 10px;
   border-bottom: 1px solid var(--sub-line);
   background: var(--sub);
   font-family: var(--sans);

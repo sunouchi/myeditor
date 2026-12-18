@@ -5,7 +5,7 @@ import { parseLine } from "./lists.js";
 
 export const DEFAULT_SETTINGS = {
   theme: "auto", // 見た目: auto（Mac の設定に合わせる）、light、dark
-  fontSize: 16,
+  fontSize: 14,
   dateFormat: DEFAULT_DATE,
   timeFormat: DEFAULT_TIME,
   draftDir: "~/Documents/myeditor", // 名前のない下書きの置き場（Mac のアプリのときだけ使う）
