@@ -13,6 +13,10 @@
 -->
 
 ## 2026-12-19
+- **最初の版を作り終えた** — 書く場所、タブ、自動で残す仕組み、日付と時刻、Slack 用のコピー、検索と置換、設定、明暗。Artifact にして、Mac のアプリとして入れられるようにした。ブラウザで動きを確かめた。Mac のアプリとしての動きは未確認
+  - 関連: knowledge-base.md の DEC-016〜024、[README.md](README.md)
+- **Slack の入力欄の読み方を調べて、Slack 用のコピーを作り直した** — Slack は、貼られた文字の Markdown を自分で整える。それに合わせた文字で渡す形にした
+  - 関連: knowledge-base.md の DEC-024、[docs/research/02_slack-paste.md](docs/research/02_slack-paste.md)
 - **要件と作り方を決めた** — 合格の線、Artifact のまま Mac のアプリにすること、画面はタブだけにすること、残し方、見た目、日付と時刻、Slack 用のコピー
   - 関連: knowledge-base.md の DEC-001〜015、[docs/requirements.md](docs/requirements.md)
 - **リポジトリを作った** — 雛形から作成
