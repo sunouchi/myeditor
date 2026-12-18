@@ -86,6 +86,23 @@ export function titleFromText(text) {
   return "無題";
 }
 
+// 保存の画面に、初めに入れておくファイルの名前。最初の、中身のある行から作る。作れなければ fallback を返す。
+export function suggestName(text, fallback) {
+  const title = titleFromText(text);
+  if (title === "無題") return fallback;
+  const stem = title
+    .replace(/…$/, "")
+    .replace(/[\/:\\\u0000-\u001f\u007f]/g, "-")
+    .replace(/^[.\s]+/, "")
+    .trim();
+  return stem === "" ? fallback : stem + ".md";
+}
+
+// 名前に拡張子（.md など）が付いているか
+export function hasExtension(path) {
+  return /\.[^./\s]+$/.test(basename(path));
+}
+
 // 同じ名前のファイルがあるときに、後ろに番号を付けた名前を作る（例: a.md → a-2.md）
 export function numberedName(name, n) {
   const i = name.lastIndexOf(".");

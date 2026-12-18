@@ -107,6 +107,9 @@ export async function setMenu(desktop, bindings, run, withKeys = true) {
         item("newTab"),
         item("openFile", "ファイルを開く…"),
         { type: "separator" },
+        item("saveFile", "保存…"),
+        item("saveFileAs", "名前を付けて保存…"),
+        { type: "separator" },
         item("closeTab"),
         { type: "separator" },
         { label: "設定…", click: () => run("openSettings", "menu") },
@@ -144,15 +147,20 @@ export async function setMenu(desktop, bindings, run, withKeys = true) {
   }
 }
 
-// Mac の標準の「開く」画面を出して、選ばれたパスを返す。
+// シェルに渡す 1 つの引数にする（中に ' や空白があっても、そのまま渡る）
+const quote = (text) => "'" + String(text).replace(/'/g, "'\\''") + "'";
+
+// Mac の標準の画面（開く・保存）を出して、選ばれたパスを返す。
 //   文字: 選ばれたパス ／ null: やめた ／ undefined: 画面を出せなかった（別のやり方に切り替える）
-async function choose(desktop, what, prompt) {
-  const script = "POSIX path of (choose " + what + ' with prompt "' + prompt + '")';
+// expression は、画面を出す AppleScript の式。画面に出す文やファイルの名前は、式に埋めずに args で渡す
+// （式の中では item 1 of argv のように読む。名前に記号がまじっていても、式が壊れない）。
+async function choose(desktop, expression, args) {
+  const lines = ["on run argv", "tell me to activate", "return POSIX path of (" + expression + ")", "end run"];
+  const command =
+    "/usr/bin/osascript" + lines.map((line) => " -e " + quote(line)).join("") + " --" + args.map((arg) => " " + quote(arg)).join("");
   try {
-    const r = await desktop.childProcess.exec("osascript -e 'tell me to activate' -e '" + script + "'", {
-      timeout: 600000,
-    });
-    if (r.code === 0) return r.stdout.trim().replace(/(.)\/$/, "$1") || null;
+    const r = await desktop.childProcess.exec(command, { timeout: 600000 });
+    if (r.code === 0) return r.stdout.replace(/\r?\n$/, "").replace(/(.)\/$/, "$1") || null;
     if (/-128/.test(r.stderr)) return null;
     console.error(r.stderr);
     return undefined;
@@ -163,11 +171,22 @@ async function choose(desktop, what, prompt) {
 }
 
 export function chooseFile(desktop) {
-  return choose(desktop, "file", "開くファイルを選ぶ");
+  return choose(desktop, "choose file with prompt (item 1 of argv)", ["開くファイルを選ぶ"]);
 }
 
 export function chooseFolder(desktop) {
-  return choose(desktop, "folder", "名前のない下書きの置き場を選ぶ");
+  return choose(desktop, "choose folder with prompt (item 1 of argv)", ["名前のない下書きの置き場を選ぶ"]);
+}
+
+// 標準の「保存」の画面。name は初めに入れておく名前。dir は初めに開くフォルダ（/ で始まる場所。null なら、画面が覚えている場所）。
+// 同じ名前のファイルがあるときは、この画面が「置き換えますか」と確かめる。
+export function chooseSavePath(desktop, name, dir) {
+  const where = dir ? " default location ((item 3 of argv) as POSIX file)" : "";
+  return choose(
+    desktop,
+    "choose file name with prompt (item 1 of argv) default name (item 2 of argv)" + where,
+    ["保存する場所と名前を決める", name, ...(dir ? [dir] : [])],
+  );
 }
 
 // タブを右クリックしたときのメニュー

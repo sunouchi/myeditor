@@ -134,6 +134,19 @@ export function createFiles(desktop) {
       return (await fs.stat(path)).mtimeMs;
     },
 
+    exists(path) {
+      return fs.exists(path);
+    },
+
+    // リンクや ~ をならした、本当の場所。ファイルが無いときなどは null
+    async real(path) {
+      try {
+        return await fs.realpath(path);
+      } catch {
+        return null;
+      }
+    },
+
     // 名前のない下書きを置く、まだ使われていないパスを決める（フォルダが無ければ作る）
     async freshPath(dir, name) {
       await fs.mkdir(dir, { recursive: true });

@@ -10,6 +10,8 @@ export const ACTIONS = [
   { id: "newTab", label: "新しいタブ", key: "Cmd+T" },
   { id: "closeTab", label: "タブを閉じる", key: "Cmd+W" },
   { id: "openFile", label: "ファイルを開く", key: "Cmd+O" },
+  { id: "saveFile", label: "保存", key: "Cmd+S" },
+  { id: "saveFileAs", label: "名前を付けて保存", key: "Shift+Cmd+S" },
   { id: "find", label: "検索と置換", key: "Cmd+F" },
 ];
 

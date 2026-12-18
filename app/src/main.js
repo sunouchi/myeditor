@@ -4,7 +4,17 @@ import { createEditor, insertText, openFind, selectedLines } from "./editor.js";
 import { format, draftName } from "./datetime.js";
 import { toSlack } from "./slack.js";
 import * as keys from "./shortcuts.js";
-import { DEFAULT_SETTINGS, normalizeSettings, normalizeSession, basename, titleFromText } from "./model.js";
+import {
+  DEFAULT_SETTINGS,
+  normalizeSettings,
+  normalizeSession,
+  basename,
+  dirname,
+  joinPath,
+  titleFromText,
+  suggestName,
+  hasExtension,
+} from "./model.js";
 import * as store from "./store.js";
 import * as mac from "./desktop.js";
 import { createSettings } from "./settings.js";
@@ -485,6 +495,8 @@ const actions = {
   newTab: addTab,
   closeTab: () => closeTab(),
   openFile,
+  saveFile,
+  saveFileAs,
   find: () => {
     if (activeDoc()) openFind(view);
   },
@@ -580,12 +592,27 @@ async function openFile() {
   }
 }
 
+// 2 つのパスが、同じファイルを指しているか（~ で始まる書き方や、リンクの違いをならして比べる）
+async function sameFile(a, b) {
+  if (a === b) return true;
+  const [ra, rb] = await Promise.all([app.files.real(a), app.files.real(b)]);
+  return ra !== null && ra === rb;
+}
+
+// そのファイルを開いているタブ（無ければ null）。except は、数えないタブ
+async function docAt(path, except = null) {
+  for (const doc of app.docs) {
+    if (doc !== except && doc.path && (await sameFile(doc.path, path))) return doc;
+  }
+  return null;
+}
+
 async function openPath(input) {
   const path = input.trim();
   if (path === "") return;
-  const same = app.docs.find((doc) => doc.path === path);
-  if (same) return activate(same.id);
   try {
+    const same = await docAt(path);
+    if (same) return activate(same.id);
     const { text, mtimeMs } = await app.files.read(path);
     if (text.includes("\u0000")) return toast("テキストのファイルではないようです");
     const doc = makeDoc({ kind: "file", path }, text);
@@ -595,6 +622,101 @@ async function openPath(input) {
   } catch (error) {
     toast("開けませんでした（" + reason(error) + "）");
   }
+}
+
+// ---------- 保存、名前を付けて保存 ----------
+// 書いたものは自動で残る。ここは、名前のない下書きに名前と場所を付けるためと、いますぐ残すための操作。
+
+// ファイルに保存できる状態か。できなければ、わけを知らせる
+function canSave() {
+  if (app.files) return true;
+  if (app.desktop?.fs) checkAccess(true);
+  else toast("このページの中に、自動で残しています");
+  return false;
+}
+
+// 保存。名前のない下書きは、名前と場所を決める。開いたファイルは、いますぐ残す
+async function saveFile() {
+  const doc = activeDoc();
+  if (!doc || !canSave()) return;
+  if (doc.kind === "draft") return saveFileAs();
+  await save(doc);
+  if (!doc.dirty && !doc.conflict) toast("保存しました");
+}
+
+// 名前を付けて保存。保存したあと、このタブは新しいファイルを指す
+async function saveFileAs() {
+  const doc = activeDoc();
+  if (!doc || !canSave()) return;
+  const named = doc.kind === "file" && doc.path !== null;
+  const name = named
+    ? basename(doc.path)
+    : suggestName(doc.state.doc.sliceString(0, 2000), draftName(new Date(doc.createdAt)));
+  // 開いたファイルは、そのファイルのフォルダから始める。名前のない下書きは、保存の画面が覚えている場所から
+  const dir = named ? await app.files.real(dirname(doc.path)) : null;
+  const path = await mac.chooseSavePath(app.desktop, name, dir);
+  if (path === undefined) {
+    showNotice({
+      key: "saveas",
+      docId: doc.id,
+      text: "保存する場所",
+      input: {
+        value: joinPath(named ? dirname(doc.path) : app.settings.draftDir, name),
+        submit: "保存",
+        run: (value) => saveTo(doc, value, false),
+      },
+    });
+  } else if (path) saveTo(doc, path, true);
+}
+
+// confirmed は、同じ名前のファイルを置き換えてよいと、持ち主が保存の画面で答えているか
+async function saveTo(doc, input, confirmed) {
+  let path = input.trim();
+  if (path === "" || !app.docs.includes(doc)) return;
+  if (!hasExtension(path)) {
+    path += ".md";
+    confirmed = false; // 保存の画面が確かめたのは、拡張子を足す前の名前
+  }
+  try {
+    if (doc.path === null || !(await sameFile(doc.path, path))) {
+      if (await docAt(path, doc)) return toast("そのファイルは、別のタブで開いています");
+      if (!confirmed && (await app.files.exists(path))) return toast("同じ名前のファイルがあります。別の名前にしてください");
+    }
+    // 自動で残す書き込みと重ならないように、同じ列に並べる
+    clearTimeout(doc.timer);
+    const job = doc.saving.then(() => moveTo(doc, path));
+    doc.saving = job.catch(() => {});
+    await job;
+    toast("保存しました");
+  } catch (error) {
+    console.error(error);
+    toast("保存できませんでした（" + reason(error) + "）");
+  }
+}
+
+// いまの文章を path に書いて、このタブをそのファイルに付け替える
+async function moveTo(doc, path) {
+  const old = doc.path;
+  const same = old !== null && (await sameFile(old, path));
+  const target = same ? old : path;
+  const text = docText(doc);
+  const wasDirty = doc.dirty;
+  doc.dirty = false; // 書いている間の変更は、また dirty になる
+  let mtimeMs;
+  try {
+    mtimeMs = await app.files.write(target, doc.eol === "\n" ? text : text.replace(/\n/g, doc.eol));
+  } catch (error) {
+    doc.dirty = doc.dirty || wasDirty;
+    throw error;
+  }
+  // 名前のない下書きのファイルは、新しい場所へ移したことにする（元のファイルは、ごみ箱へ。消しはしない）
+  const draftFile = !same && doc.kind === "draft" ? old : null;
+  Object.assign(doc, { kind: "file", path: target, name: null, mtimeMs, conflict: false, overwrite: false });
+  for (const key of ["conflict:", "save:"]) hideNotice(key + doc.id);
+  doc.title = titleOf(doc);
+  renderTabs();
+  scheduleSession();
+  if (draftFile) app.files.trash(draftFile).catch(console.error);
 }
 
 // ブラウザでは、選んだファイルの写しを開く（元のファイルには書き戻せない）
