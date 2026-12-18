@@ -453,7 +453,7 @@ function applySettings(next) {
   const root = document.documentElement;
   root.dataset.theme = next.theme;
   root.style.setProperty("--font-size", next.fontSize + "px");
-  root.style.setProperty("--line-height", Math.round(next.fontSize * 1.75) + "px");
+  root.style.setProperty("--line-height", Math.round(next.fontSize * 1.5) + "px");
   view.requestMeasure();
   refreshMenu();
 }
