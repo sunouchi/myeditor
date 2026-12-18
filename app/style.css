@@ -1,36 +1,43 @@
-/* myeditor の見た目。机の上に、1 枚の紙が浮いている。 */
+/* myeditor の見た目。Mac の標準どおり: 純正アプリと同じタブの帯、全面の本文、上から降りる設定のシート。 */
 
 :root {
   color-scheme: light;
-  --desk: #e9e6df;
-  --paper: #fffefb;
-  --ink: #1f1d1a;
-  --mark: #746f67; /* 記号（#、-、1. など）の薄い色 */
-  --muted: #4a4640;
-  --groove: #dad6cd; /* タブの溝 */
-  --groove-shadow: inset 0 1px 2px rgba(60, 50, 30, 0.22), 0 1px 0 rgba(255, 255, 255, 0.7);
-  --raised: #fffefb; /* 選ばれたタブ */
-  --raised-shadow: 0 1px 0 #ffffff inset, 0 2px 5px rgba(60, 50, 30, 0.22);
-  --paper-shadow: 0 1px 0 #ffffff inset, 0 22px 44px -14px rgba(60, 50, 30, 0.32), 0 2px 6px rgba(60, 50, 30, 0.1);
-  --field: #f4f1ea;
-  --line: #dad6cd;
-  --hair: #eeeae1;
-  --accent: #e0492b; /* 朱。カーソルと、いまの位置 */
-  --accent-strong: #c93d20;
-  --accent-text: #b3361a;
-  --accent-soft: rgba(224, 73, 43, 0.09);
-  --select: #fbe3dc;
-  --match: rgba(224, 73, 43, 0.22);
-  --float: #fffefb; /* 浮いた箱（検索、知らせ） */
-  --float-line: #dad6cd;
-  --float-shadow: 0 14px 30px -8px rgba(60, 50, 30, 0.35), 0 2px 6px rgba(60, 50, 30, 0.12);
-  --btn: #ece8df;
-  --hover: rgba(31, 29, 26, 0.07);
-  --toast: #1f1d1a;
-  --toast-ink: #fffefb;
+  --bg: #ffffff; /* 本文の地 */
+  --ink: #1d1d1f;
+  --mark: #6e6e73; /* 記号（#、-、1. など）の薄い色 */
+  --done: #6e6e73; /* 済んだ項目 */
+  --muted: #48484d; /* 選ばれていないタブの字、控えめな字 */
+  --bar: #e4e4e8; /* タブの帯 */
+  --bar-line: #c8c8cc;
+  --tab-sep: #c4c4c8;
+  --tab: #ffffff; /* 選ばれたタブ */
+  --tab-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.12);
+  --sub: #f2f2f5; /* 検索の帯、知らせの帯 */
+  --sub-line: #d1d1d6;
+  --field: #ffffff; /* 文字を打つ欄 */
+  --line: #c8c8cc; /* 欄とボタンの枠 */
+  --hair: #e5e5ea;
+  --btn: #ffffff;
+  --seg: #e3e3e7; /* 並んだ切り替えボタンの地 */
+  --sheet: #ffffff;
+  --sheet-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.2), 0 18px 44px rgba(0, 0, 0, 0.35);
+  --veil: rgba(0, 0, 0, 0.3); /* シートのうしろの暗がり */
+  --accent: #0a66d8; /* 青。カーソル、フォーカス、選ばれた項目 */
+  --accent-fill: #0a66d8; /* 白い字をのせる青 */
+  --accent-ring: rgba(10, 102, 216, 0.3);
+  --accent-soft: #eaf2fe;
+  --select: #b4d5fe;
+  --match: #fbe9a0; /* 検索で見つかった所 */
+  --match-now: #ffd60a; /* そのうちの、いまの位置 */
+  --match-now-ink: #1d1d1f;
+  --danger: #c4281c;
+  --hover: rgba(0, 0, 0, 0.06);
+  --toast: rgba(58, 58, 60, 0.94);
+  --toast-ink: #ffffff;
+  --toast-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
   --font-size: 16px;
-  --line-height: 30px;
-  --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+  --line-height: 28px;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -38,63 +45,77 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --desk: #1b1a18;
-    --paper: #262421;
-    --ink: #ece8e0;
-    --mark: #a39d92;
-    --muted: #b5afa4;
-    --groove: #121110;
-    --groove-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.06);
-    --raised: #3a3733;
-    --raised-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 2px 5px rgba(0, 0, 0, 0.55);
-    --paper-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 22px 44px -14px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.35);
-    --field: #1b1a18;
-    --line: #4a4640;
-    --hair: #34312d;
-    --accent: #f0623f;
-    --accent-strong: #c93d20;
-    --accent-text: #ff9a80;
-    --accent-soft: rgba(240, 98, 63, 0.16);
-    --select: rgba(240, 98, 63, 0.3);
-    --match: rgba(224, 73, 43, 0.36);
-    --float: #34312d;
-    --float-line: rgba(255, 255, 255, 0.09);
-    --float-shadow: 0 14px 30px -6px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.4);
-    --btn: #434039;
+    --bg: #1e1e1e;
+    --ink: #e5e5e7;
+    --mark: #a1a1a6;
+    --done: #8e8e93;
+    --muted: #a1a1a6;
+    --bar: #2b2b2b;
+    --bar-line: #1a1a1a;
+    --tab-sep: #48484a;
+    --tab: #424245;
+    --tab-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+    --sub: #323234;
+    --sub-line: #1a1a1a;
+    --field: #1e1e1e;
+    --line: #545457;
+    --hair: #3a3a3c;
+    --btn: #3e3e41;
+    --seg: #1c1c1e;
+    --sheet: #2c2c2e;
+    --sheet-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 18px 44px rgba(0, 0, 0, 0.6);
+    --veil: rgba(0, 0, 0, 0.45);
+    --accent: #4da3ff;
+    --accent-fill: #0a66d8;
+    --accent-ring: rgba(77, 163, 255, 0.35);
+    --accent-soft: rgba(77, 163, 255, 0.16);
+    --select: #3a5f8f;
+    --match: #5b4e12;
+    --match-now: #ffd60a;
+    --match-now-ink: #1d1d1f;
+    --danger: #ff7b72;
     --hover: rgba(255, 255, 255, 0.08);
-    --toast: #ece8e0;
-    --toast-ink: #1b1a18;
+    --toast: rgba(72, 72, 74, 0.96);
+    --toast-ink: #ffffff;
+    --toast-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --desk: #1b1a18;
-  --paper: #262421;
-  --ink: #ece8e0;
-  --mark: #a39d92;
-  --muted: #b5afa4;
-  --groove: #121110;
-  --groove-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.06);
-  --raised: #3a3733;
-  --raised-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 2px 5px rgba(0, 0, 0, 0.55);
-  --paper-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 22px 44px -14px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.35);
-  --field: #1b1a18;
-  --line: #4a4640;
-  --hair: #34312d;
-  --accent: #f0623f;
-  --accent-strong: #c93d20;
-  --accent-text: #ff9a80;
-  --accent-soft: rgba(240, 98, 63, 0.16);
-  --select: rgba(240, 98, 63, 0.3);
-  --match: rgba(224, 73, 43, 0.36);
-  --float: #34312d;
-  --float-line: rgba(255, 255, 255, 0.09);
-  --float-shadow: 0 14px 30px -6px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.4);
-  --btn: #434039;
+  --bg: #1e1e1e;
+  --ink: #e5e5e7;
+  --mark: #a1a1a6;
+  --done: #8e8e93;
+  --muted: #a1a1a6;
+  --bar: #2b2b2b;
+  --bar-line: #1a1a1a;
+  --tab-sep: #48484a;
+  --tab: #424245;
+  --tab-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --sub: #323234;
+  --sub-line: #1a1a1a;
+  --field: #1e1e1e;
+  --line: #545457;
+  --hair: #3a3a3c;
+  --btn: #3e3e41;
+  --seg: #1c1c1e;
+  --sheet: #2c2c2e;
+  --sheet-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 18px 44px rgba(0, 0, 0, 0.6);
+  --veil: rgba(0, 0, 0, 0.45);
+  --accent: #4da3ff;
+  --accent-fill: #0a66d8;
+  --accent-ring: rgba(77, 163, 255, 0.35);
+  --accent-soft: rgba(77, 163, 255, 0.16);
+  --select: #3a5f8f;
+  --match: #5b4e12;
+  --match-now: #ffd60a;
+  --match-now-ink: #1d1d1f;
+  --danger: #ff7b72;
   --hover: rgba(255, 255, 255, 0.08);
-  --toast: #ece8e0;
-  --toast-ink: #1b1a18;
+  --toast: rgba(72, 72, 74, 0.96);
+  --toast-ink: #ffffff;
+  --toast-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
 }
 
 * {
@@ -115,7 +136,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--desk);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 13px;
@@ -134,20 +155,21 @@ button {
 
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
-/* 文字を打つ欄は、枠の色で示す */
+/* 文字を打つ欄は、枠の色と、まわりの淡い輪で示す */
 input:focus-visible {
   outline: 0;
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--match);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .sr {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
@@ -157,12 +179,13 @@ input:focus-visible {
 
 .strip {
   flex: none;
-  height: 52px;
+  height: 38px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 16px;
-  app-region: drag; /* Mac のアプリでは、ここをつかんでウィンドウを動かせる */
+  padding-left: 8px;
+  border-bottom: 1px solid var(--bar-line);
+  background: var(--bar);
+  app-region: drag; /* Mac のアプリでは、タブの無い所をつかんでウィンドウを動かせる */
   -webkit-app-region: drag;
   user-select: none;
   -webkit-user-select: none;
@@ -170,17 +193,16 @@ input:focus-visible {
 
 /* Mac のアプリでタイトルバーを隠せたときは、左上に赤・黄・緑の丸が来るので、その分をあける */
 .is-inset .strip {
-  padding-left: 88px;
+  padding-left: 80px;
 }
 
+/* タブは、帯の幅を等分して並ぶ */
 .tabs {
+  flex: 1;
   display: flex;
-  gap: 4px;
+  align-items: center;
   min-width: 0;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--groove);
-  box-shadow: var(--groove-shadow);
+  padding: 3px 1px;
   overflow-x: auto;
   scrollbar-width: none;
   app-region: no-drag;
@@ -193,9 +215,29 @@ input:focus-visible {
 
 .tab {
   position: relative;
-  flex: none;
+  flex: 1 1 0;
   display: flex;
-  border-radius: 9px;
+  min-width: 96px;
+  height: 30px;
+  border-radius: 6px;
+}
+
+/* タブのあいだの細い線。選ばれたタブと、ポインタを乗せたタブの両側には出さない */
+.tab + .tab::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 1px;
+  height: 16px;
+  background: var(--tab-sep);
+}
+
+.tab.is-active::before,
+.tab.is-active + .tab::before,
+.tab:hover::before,
+.tab:hover + .tab::before {
+  opacity: 0;
 }
 
 .tab:not(.is-active):hover {
@@ -203,40 +245,45 @@ input:focus-visible {
 }
 
 .tab.is-active {
-  background: var(--raised);
-  box-shadow: var(--raised-shadow);
+  background: var(--tab);
+  box-shadow: var(--tab-shadow);
 }
 
 .tab-name {
-  max-width: 220px;
-  padding: 6px 14px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 26px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
   font-size: 13px;
-  line-height: 16px;
+  text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.tab.is-active .tab-name {
-  color: var(--ink);
-  font-weight: 600;
+.tab-name:focus-visible {
+  outline-offset: -2px;
 }
 
-/* 閉じる × は、タブにポインタを乗せたとき・キーで来たときだけ出る。そのあいだ、題の終わりは薄れて × に場所をゆずる */
+.tab.is-active .tab-name {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* 閉じる × は、タブの左の端に、ポインタを乗せたとき・キーで来たときだけ出る */
 .tab-x {
   position: absolute;
   top: 50%;
-  right: 3px;
+  left: 5px;
   width: 18px;
   height: 18px;
   margin-top: -9px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--muted);
   font-size: 13px;
@@ -249,12 +296,6 @@ input:focus-visible {
   opacity: 1;
 }
 
-.tab:hover .tab-name,
-.tab:has(.tab-x:focus-visible) .tab-name {
-  -webkit-mask-image: linear-gradient(to left, transparent 20px, #000 36px);
-  mask-image: linear-gradient(to left, transparent 20px, #000 36px);
-}
-
 .tab-x:hover {
   color: var(--ink);
   background: var(--hover);
@@ -264,14 +305,14 @@ input:focus-visible {
   flex: none;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
   app-region: no-drag;
   -webkit-app-region: no-drag;
@@ -282,47 +323,53 @@ input:focus-visible {
   color: var(--ink);
 }
 
+#add {
+  margin-left: 8px;
+}
+
+#gear {
+  margin-right: 8px;
+}
+
+/* タブが帯いっぱいに並ぶので、Mac のアプリでは、ウィンドウをつかむ所を右にも少し空けておく */
 .strip-space {
-  flex: 1;
+  flex: none;
+  width: 4px;
+}
+
+.is-inset .strip-space {
+  width: 28px;
 }
 
 .install {
   flex: none;
-  height: 28px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--raised);
-  box-shadow: var(--raised-shadow);
+  height: 24px;
+  margin-right: 4px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--btn);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   app-region: no-drag;
   -webkit-app-region: no-drag;
 }
 
-/* ---------- 知らせ（持ち主が答えるまで残る） ---------- */
+/* ---------- 知らせ（持ち主が答えるまで残る。タブの帯のすぐ下の帯） ---------- */
 
 .notices {
   flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 0 16px 8px;
 }
 
 .notice {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  width: min(720px, 100%);
-  padding: 8px 8px 8px 14px;
-  border: 1px solid var(--float-line);
-  border-radius: 12px;
-  background: var(--float);
-  box-shadow: 0 2px 6px rgba(60, 50, 30, 0.1);
-  line-height: 1.6;
+  gap: 6px 8px;
+  padding: 7px 12px 7px 24px;
+  border-bottom: 1px solid var(--sub-line);
+  background: var(--sub);
+  line-height: 1.5;
 }
 
 .notice-text {
@@ -338,67 +385,65 @@ input:focus-visible {
 .notice-field {
   flex: 1;
   min-width: 0;
-  height: 28px;
-  padding: 0 10px;
+  height: 24px;
+  padding: 0 8px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 5px;
   background: var(--field);
 }
 
-.notice-btn {
+.notice-btn,
+.find-btn,
+.set-btn {
   flex: none;
-  height: 28px;
+  height: 24px;
   padding: 0 12px;
-  border: 0;
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
   background: var(--btn);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
-.notice-btn:hover {
+.notice-btn:hover,
+.find-btn:hover,
+.set-btn:hover,
+.install:hover {
   filter: brightness(0.96);
 }
 
-.notice-x {
+.notice-x,
+.find-x {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
   font-size: 15px;
   line-height: 1;
 }
 
-.notice-x:hover {
+.notice-x:hover,
+.find-x:hover {
   background: var(--hover);
 }
 
-/* ---------- 机と紙 ---------- */
+/* ---------- 本文 ---------- */
 
-.desk {
+.content {
+  position: relative;
   flex: 1;
   min-height: 0;
-  display: flex;
-  justify-content: center;
-  padding: 6px 16px 0;
+  background: var(--bg);
 }
 
-.paper {
-  position: relative;
-  width: min(720px, 100%);
-  min-height: 0;
-  border-radius: 14px 14px 0 0;
-  background: var(--paper);
-  box-shadow: var(--paper-shadow);
-  overflow: hidden;
-}
-
+/* 本文の中の重なり順（検索の帯など）を、外のシートや知らせより上に出さない */
 #editor {
   height: 100%;
+  isolation: isolate;
 }
 
 #editor .cm-editor {
@@ -418,7 +463,7 @@ input:focus-visible {
 }
 
 #editor .cm-content {
-  padding: 44px clamp(24px, 10%, 72px) 45vh;
+  padding: 20px 24px 45vh;
   caret-color: var(--accent);
 }
 
@@ -454,7 +499,7 @@ input:focus-visible {
 }
 
 #editor .md-done {
-  color: var(--mark);
+  color: var(--done);
   text-decoration: line-through;
 }
 
@@ -464,66 +509,89 @@ input:focus-visible {
 }
 
 #editor .cm-searchMatch-selected {
-  background: var(--accent-strong);
-  box-shadow: 0 0 0 2px var(--match);
+  background: var(--match-now);
+  box-shadow: 0 0 0 1px var(--match-now);
 }
 
 #editor .cm-searchMatch-selected,
 #editor .cm-searchMatch-selected span {
-  color: #ffffff;
+  color: var(--match-now-ink);
 }
 
-/* ---------- 検索と置換（本文の右上に浮く箱） ---------- */
+/* ---------- 検索と置換（本文の上に出る帯） ---------- */
 
 #editor .cm-panels {
-  position: absolute;
-  top: 12px;
-  right: 16px;
-  left: auto;
-  width: min(380px, calc(100% - 32px));
   border: 0;
   background: transparent;
   color: var(--ink);
-  z-index: 5;
 }
 
 .find {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--float-line);
-  border-radius: 12px;
-  background: var(--float);
-  box-shadow: var(--float-shadow);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-height: 44px;
+  padding: 8px 12px 8px 24px;
+  border-bottom: 1px solid var(--sub-line);
+  background: var(--sub);
   font-family: var(--sans);
   font-size: 13px;
   line-height: normal;
 }
 
-.find-row {
+.find-label {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.find-label-r {
+  margin-left: 16px;
+}
+
+/* 欄と、見つかった数を、1 つの枠に入れる */
+.find-box {
+  flex: 1 1 120px;
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 240px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+}
+
+.find-box-r {
+  max-width: 200px;
+}
+
+.find-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .find-field {
   flex: 1;
   min-width: 0;
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--field);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+}
+
+.find-field:focus-visible {
+  box-shadow: none;
 }
 
 .find-count {
   flex: none;
-  min-width: 2.2em;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
-  text-align: right;
   white-space: nowrap;
 }
 
@@ -531,240 +599,286 @@ input:focus-visible {
   display: none;
 }
 
+.find-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
 .find-btn {
-  flex: none;
-  height: 28px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--btn);
-  font-size: 12px;
-  white-space: nowrap;
+  height: 26px;
 }
 
-.find-btn:hover,
-.set-btn:hover,
-.key:hover {
-  filter: brightness(0.96);
+/* ---------- 設定（タブの帯の下から降りるシート） ---------- */
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background: var(--veil);
+  z-index: 8;
 }
 
-.find-x {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1;
-}
-
-.find-x:hover {
-  background: var(--hover);
-}
-
-/* ---------- 設定 ---------- */
-
-.settings {
-  height: 100%;
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100% - 16px);
+  padding: 20px;
   overflow: auto;
-  padding: 32px clamp(20px, 8%, 56px) 48px;
-  font-size: 14px;
+  border-radius: 0 0 12px 12px;
+  background: var(--sheet);
+  box-shadow: var(--sheet-shadow);
+  font-size: 13px;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
+  z-index: 9;
 }
 
-.set-title {
-  height: 44px;
-  margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 32px;
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    animation: sheet-in 0.16s ease-out;
+  }
+
+  .veil {
+    animation: veil-in 0.16s ease-out;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translate(-50%, -14px);
+    opacity: 0;
+  }
+}
+
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .set-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 12px;
-  min-height: 36px;
-  padding: 2px 0;
+  gap: 4px 8px;
+  min-height: 28px;
+  margin-bottom: 12px;
 }
 
+.set-row-top {
+  align-items: flex-start;
+}
+
+/* 項目の名前は右にそろえ、操作する所を左にそろえる */
 .set-label {
   flex: none;
-  width: 208px;
+  width: 168px;
+  padding-right: 4px;
+  text-align: right;
+}
+
+.set-row-top .set-label {
+  line-height: 26px;
 }
 
 .set-field {
-  width: 180px;
-  height: 28px;
-  padding: 0 10px;
+  width: 128px;
+  height: 24px;
+  padding: 0 8px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 5px;
   background: var(--field);
 }
 
 .set-num {
-  width: 72px;
+  width: 64px;
 }
 
 .set-sample,
 .set-path {
-  flex: 1 1 160px;
+  flex: 1 1 120px;
   min-width: 0;
   color: var(--muted);
-  font-size: 13px;
   overflow-wrap: anywhere;
-}
-
-.set-btn {
-  flex: none;
-  height: 28px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--field);
-  font-size: 13px;
 }
 
 .seg {
   display: flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--groove);
-  box-shadow: var(--groove-shadow);
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--seg);
 }
 
 .seg-btn {
-  padding: 4px 14px;
+  min-width: 70px;
+  height: 24px;
+  padding: 0 10px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 5px;
   background: transparent;
-  color: var(--muted);
   font-size: 13px;
 }
 
 .seg-btn[aria-pressed="true"] {
-  background: var(--raised);
-  box-shadow: var(--raised-shadow);
-  color: var(--ink);
-  font-weight: 600;
+  background: var(--accent-fill);
+  color: #ffffff;
+  font-weight: 500;
 }
 
-.set-head {
-  display: flex;
-  align-items: flex-end;
-  height: 40px;
-  margin: 8px 0 0;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--line);
-  color: var(--mark);
-  font-size: 13px;
-  font-weight: 700;
+/* ショートカットの表。左に操作の名前、右にキー */
+.keys {
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: 340px;
+  border: 1px solid var(--sub-line);
+  border-radius: 6px;
+  overflow: hidden;
 }
 
 .key-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 32px;
-  margin: 0 -10px;
-  padding: 2px 10px;
-  border-bottom: 1px solid var(--hair);
-  border-radius: 8px;
-  font-size: 13px;
+  flex-wrap: wrap;
+  min-height: 26px;
+  padding: 0 4px 0 10px;
+  border-top: 1px solid var(--hair);
+}
+
+.key-row:first-child {
+  border-top: 0;
 }
 
 .key-label {
-  flex: none;
-}
-
-.key-error {
-  flex: 1;
+  order: 1;
+  flex: 0 1 172px;
   min-width: 0;
-  color: var(--accent-text);
-  font-size: 12px;
-  text-align: right;
 }
 
 .key {
-  flex: none;
-  min-width: 44px;
-  padding: 2px 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--field);
-  box-shadow: 0 1px 0 var(--line);
+  order: 2;
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  padding: 0 4px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.key:hover {
+  background: var(--hover);
+}
+
+/* 重なったキーを断る文は、行の下の段に出す */
+.key-error {
+  order: 3;
+  flex: 0 0 100%;
+  padding-bottom: 5px;
+  color: var(--danger);
   font-size: 12px;
-  line-height: 18px;
+  line-height: 1.4;
+}
+
+.key-error:empty {
+  display: none;
 }
 
 .key-row.is-recording {
-  border-bottom-color: transparent;
   background: var(--accent-soft);
-}
-
-.key-row.is-recording .key-label {
-  font-weight: 600;
 }
 
 .key-row.is-recording .key {
   border-color: var(--accent);
-  background: var(--paper);
-  color: var(--accent-text);
-  box-shadow: 0 0 0 3px var(--match);
+  background: var(--field);
+  color: var(--accent);
+  font-size: 12px;
 }
 
 .set-foot {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
   padding-top: 14px;
+  border-top: 1px solid var(--hair);
 }
 
 .set-reset {
-  height: 26px;
-  background: transparent;
-  color: var(--muted);
+  height: 22px;
+  padding: 0 10px;
   font-size: 12px;
 }
 
-/* ---------- 数秒で消える知らせ ---------- */
+.set-done {
+  flex: none;
+  height: 26px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent-fill);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.set-done:hover {
+  filter: brightness(1.08);
+}
+
+/* ---------- 数秒で消える知らせ（タブの帯のすぐ下、まん中） ---------- */
 
 .toast {
   position: fixed;
+  top: 48px;
   left: 50%;
-  bottom: 28px;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 12px;
   max-width: calc(100% - 32px);
-  padding: 9px 20px;
-  border-radius: 12px;
+  padding: 9px 18px;
+  border-radius: 10px;
   background: var(--toast);
   color: var(--toast-ink);
-  box-shadow: 0 10px 24px -6px rgba(31, 29, 26, 0.5), 0 2px 6px rgba(31, 29, 26, 0.25);
+  box-shadow: var(--toast-shadow);
   font-size: 13px;
+  font-weight: 500;
   line-height: 18px;
+  white-space: nowrap;
   z-index: 20;
 }
 
 .toast-btn {
   margin-right: -8px;
-  padding: 2px 10px;
-  border: 1px solid currentColor;
-  border-radius: 8px;
+  padding: 1px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 6px;
   background: transparent;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
-@media (max-width: 560px) {
+.toast-btn:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* 幅が狭いときは、項目の名前を上の段に置く */
+@media (max-width: 480px) {
   .set-label {
     width: 100%;
+    text-align: left;
+  }
+
+  .find-label-r {
+    margin-left: 0;
   }
 }

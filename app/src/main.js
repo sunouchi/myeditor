@@ -21,6 +21,7 @@ const el = {
   install: $("#install"),
   notices: $("#notices"),
   editor: $("#editor"),
+  veil: $("#veil"),
   settings: $("#settings"),
   toast: $("#toast"),
   file: $("#file"),
@@ -30,9 +31,8 @@ const app = {
   settings: DEFAULT_SETTINGS,
   bindings: keys.resolve(),
   docs: [], // 開いている下書きとファイル
-  activeId: null, // 選ばれているタブ（下書きの id か、SETTINGS_TAB）
-  lastDocId: null, // 最後に選ばれていた下書き
-  settingsOpen: false,
+  activeId: null, // 前に出ているもの（下書きの id か、設定のシートを開いているあいだは SETTINGS_TAB）
+  lastDocId: null, // 最後に選ばれていた下書き。設定のシートのうしろに見えているのは、この下書き
   desktop: null, // Mac のアプリとしての能力（無ければ null）
   files: null, // Mac のファイルを読み書きする道具（許可のあとだけ）
   pendingHot: null, // 読み込み直しの前に、残しきれていなかった文章
@@ -49,6 +49,7 @@ const settingsView = createSettings(el.settings, {
   change: changeSettings,
   pickFolder,
   recording: () => refreshMenu(true),
+  close: () => closeTab(SETTINGS_TAB),
 });
 
 // ---------- 下書き ----------
@@ -120,7 +121,8 @@ function setText(doc, text) {
 // ---------- タブ ----------
 
 function tabElement(id, title, hint) {
-  const selected = id === app.activeId;
+  // 設定のシートを開いているあいだも、うしろの下書きのタブを選ばれた見た目にしておく
+  const selected = id === (app.activeId === SETTINGS_TAB ? app.lastDocId : app.activeId);
   const tab = document.createElement("div");
   tab.className = "tab" + (selected ? " is-active" : "");
   tab.dataset.id = id;
@@ -145,7 +147,6 @@ function renderTabs() {
     if (!doc.title) doc.title = titleOf(doc);
     return tabElement(doc.id, doc.title, doc.path);
   });
-  if (app.settingsOpen) items.push(tabElement(SETTINGS_TAB, "設定"));
   el.tabs.replaceChildren(...items);
   el.tabs.querySelector(".is-active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
@@ -153,17 +154,20 @@ function renderTabs() {
 function activate(id) {
   settingsView.stop();
   if (id === SETTINGS_TAB) {
-    app.settingsOpen = true;
+    // 設定は、本文の上に降りるシート。うしろの本文は見えたままで、触れない
     app.activeId = SETTINGS_TAB;
-    el.editor.hidden = true;
+    el.editor.inert = true;
+    el.veil.hidden = false;
     el.settings.hidden = false;
     settingsView.render();
+    el.settings.querySelector('[aria-pressed="true"], button, input')?.focus();
   } else {
     const doc = app.docs.find((d) => d.id === id) ?? app.docs[0];
     app.activeId = doc.id;
     app.lastDocId = doc.id;
     el.settings.hidden = true;
-    el.editor.hidden = false;
+    el.veil.hidden = true;
+    el.editor.inert = false;
     if (view.state !== doc.state) view.setState(doc.state);
     view.requestMeasure();
     view.focus();
@@ -189,13 +193,9 @@ function addTab() {
 }
 
 function closeTab(id = app.activeId) {
-  if (id === SETTINGS_TAB) {
-    settingsView.stop();
-    app.settingsOpen = false;
-    if (app.activeId === SETTINGS_TAB) activate(app.lastDocId ?? app.docs[0].id);
-    else renderTabs();
-    return;
-  }
+  // 設定のシートを開いていたら、まずシートを閉じる
+  if (app.activeId === SETTINGS_TAB) activate(app.lastDocId ?? app.docs[0].id);
+  if (id === SETTINGS_TAB) return;
   const index = app.docs.findIndex((doc) => doc.id === id);
   if (index < 0) return;
   const doc = app.docs[index];
@@ -237,8 +237,7 @@ function closeTab(id = app.activeId) {
 
 function stepTab(direction) {
   const ids = app.docs.map((doc) => doc.id);
-  if (app.settingsOpen) ids.push(SETTINGS_TAB);
-  const index = ids.indexOf(app.activeId);
+  const index = ids.indexOf(app.activeId === SETTINGS_TAB ? app.lastDocId : app.activeId);
   activate(ids[(index + direction + ids.length) % ids.length]);
 }
 
@@ -270,7 +269,15 @@ el.tabs.addEventListener("contextmenu", (e) => {
 });
 
 el.add.addEventListener("click", addTab);
-el.gear.addEventListener("click", () => activate(SETTINGS_TAB));
+el.gear.addEventListener("click", () => (app.activeId === SETTINGS_TAB ? closeTab(SETTINGS_TAB) : activate(SETTINGS_TAB)));
+
+// 設定のシートは、うしろの暗がりを押すか、Esc で閉じる（割り当てを変えている最中の Esc は、変えるのをやめるだけ）
+el.veil.addEventListener("click", () => closeTab(SETTINGS_TAB));
+window.addEventListener("keydown", (e) => {
+  if (app.activeId !== SETTINGS_TAB || e.key !== "Escape" || e.isComposing || e.keyCode === 229) return;
+  e.preventDefault();
+  closeTab(SETTINGS_TAB);
+});
 
 // ---------- 自動で残す ----------
 
@@ -436,7 +443,7 @@ function applySettings(next) {
   const root = document.documentElement;
   root.dataset.theme = next.theme;
   root.style.setProperty("--font-size", next.fontSize + "px");
-  root.style.setProperty("--line-height", Math.round(next.fontSize * 1.875) + "px");
+  root.style.setProperty("--line-height", Math.round(next.fontSize * 1.75) + "px");
   view.requestMeasure();
   refreshMenu();
 }
@@ -838,8 +845,8 @@ async function attachFiles() {
   store.saveLocalSession({ tabs: [], activeId: null });
   const wasSettings = app.activeId === SETTINGS_TAB;
   const target = carried.length ? carried[carried.length - 1].id : docs.some((d) => d.id === activeId) ? activeId : docs[0].id;
-  app.lastDocId = target;
-  activate(wasSettings ? SETTINGS_TAB : target);
+  activate(target);
+  if (wasSettings) activate(SETTINGS_TAB);
   applyHot(app.pendingHot);
   for (const doc of carried) save(doc);
   saveSession();

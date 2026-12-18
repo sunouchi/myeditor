@@ -1,4 +1,4 @@
-// 設定の画面。タブの 1 つとして開く。
+// 設定の画面。タブの帯の下から降りるシートとして開く。
 // host（本体）から受け取るもの:
 //   settings()        いまの設定
 //   bindings()        いまのショートカットの割り当て { 操作の id: 割り当て }
@@ -6,6 +6,7 @@
 //   change(patch)     設定を変える
 //   pickFolder()      下書きの置き場を選ぶ
 //   recording(on)     割り当てを変えている最中かどうかを知らせる
+//   close()           シートを閉じる
 
 import { ACTIONS, display, assign, comboFromEvent } from "./shortcuts.js";
 import { format } from "./datetime.js";
@@ -138,14 +139,18 @@ export function createSettings(root, host) {
 
   function render() {
     root.replaceChildren(
-      h("h1", { class: "set-title" }, "設定"),
+      h("h1", { class: "sr" }, "設定"),
       themeRow(),
       sizeRow(),
       formatRow("日付の形", "set-date", "dateFormat"),
       formatRow("時刻の形", "set-time", "timeFormat"),
       folderRow(),
-      h("h2", { class: "set-head" }, "ショートカット"),
-      h("div", { class: "keys" }, ...ACTIONS.map(keyRow)),
+      h(
+        "div",
+        { class: "set-row set-row-top" },
+        h("span", { class: "set-label" }, "ショートカット"),
+        h("div", { class: "keys", role: "group", "aria-label": "ショートカット" }, ...ACTIONS.map(keyRow)),
+      ),
       h(
         "div",
         { class: "set-foot" },
@@ -160,7 +165,19 @@ export function createSettings(root, host) {
               renderKeys();
             },
           },
-          "元に戻す",
+          "ショートカットを元に戻す",
+        ),
+        h(
+          "button",
+          {
+            type: "button",
+            class: "set-done",
+            onclick: () => {
+              stop();
+              host.close();
+            },
+          },
+          "完了",
         ),
       ),
     );
@@ -174,7 +191,13 @@ export function createSettings(root, host) {
   function onKey(e) {
     e.preventDefault();
     e.stopPropagation();
-    if (e.key === "Escape" && !e.metaKey && !e.ctrlKey && !e.altKey) return stop();
+    if (e.key === "Escape" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      // やめる。行を描き直すので、フォーカスを同じ行のキーに戻す
+      const id = recordingId;
+      stop();
+      root.querySelector('.key-row[data-id="' + id + '"] .key')?.focus();
+      return;
+    }
     const combo = comboFromEvent(e);
     if (!combo) return; // 修飾キーだけ。続きを待つ
     const result = assign(host.settings().keys, recordingId, combo);

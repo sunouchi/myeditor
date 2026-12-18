@@ -1,4 +1,4 @@
-// 検索と置換の箱。本文の右上に浮く。
+// 検索と置換の帯。本文の上（タブの帯のすぐ下）に出る。
 
 import {
   SearchQuery,
@@ -12,19 +12,21 @@ import {
 } from "../vendor/codemirror.js";
 
 const MARKUP = `
-<div class="find-row">
-  <label class="sr" for="find-q">検索</label>
-  <input id="find-q" class="find-field" type="text" main-field="true" placeholder="検索" autocomplete="off" spellcheck="false">
+<label class="find-label" for="find-q">検索</label>
+<div class="find-box">
+  <input id="find-q" class="find-field" type="text" main-field="true" autocomplete="off" spellcheck="false">
   <span class="find-count" aria-live="polite"></span>
+</div>
+<label class="find-label find-label-r" for="find-r">置換</label>
+<div class="find-box find-box-r">
+  <input id="find-r" class="find-field" type="text" autocomplete="off" spellcheck="false">
+</div>
+<div class="find-acts">
   <button type="button" class="find-btn" data-act="prev">前へ</button>
   <button type="button" class="find-btn" data-act="next">次へ</button>
-  <button type="button" class="find-x" data-act="close" aria-label="閉じる">×</button>
-</div>
-<div class="find-row">
-  <label class="sr" for="find-r">置換</label>
-  <input id="find-r" class="find-field" type="text" placeholder="置換" autocomplete="off" spellcheck="false">
   <button type="button" class="find-btn" data-act="replace">置換</button>
   <button type="button" class="find-btn" data-act="all">すべて置換</button>
+  <button type="button" class="find-x" data-act="close" aria-label="閉じる">×</button>
 </div>`;
 
 const COUNT_LIMIT = 9999;

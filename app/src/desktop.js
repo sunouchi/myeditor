@@ -14,15 +14,15 @@ export async function connect() {
 }
 
 // ウィンドウの形。読み込むたびに同じ値を渡す（違う値を渡すと、ウィンドウを作り直して読み込み直しになる）。
-// dragHeight は、上の端のつかんで動かせる帯の高さ。タブに重ならない高さにしている。
+// dragHeight は、上の端のつかんで動かせる帯の高さ。タブ（帯の上から 4px 下に始まる）に重ならない高さにしている。
 const WINDOW_OPTIONS = {
   titleBarStyle: "hiddenInset",
-  dragHeight: 8,
+  dragHeight: 4,
   width: 1120,
   height: 720,
   minWidth: 520,
   minHeight: 360,
-  backgroundColor: "#E9E6DF",
+  backgroundColor: "#FFFFFF",
 };
 
 // ウィンドウの形を当てる。返すもの:
